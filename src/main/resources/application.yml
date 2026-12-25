@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: video-feedback-loop
+  datasource:
+    # Any JDBC database works. Docker Compose sets DB_URL to MySQL; the documented schema lives in
+    # docs/schema.sql. Add the matching JDBC driver and point DB_URL at the database to switch.
+    url: "${DB_URL:jdbc:mysql://localhost:3306/video_feedback?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8}"
+    username: "${DB_USERNAME:video_feedback}"
+    password: "${DB_PASSWORD:video_feedback}"
+  jpa:
+    hibernate:
+      ddl-auto: ${DB_DDL_AUTO:update}
+    open-in-view: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:video_feedback}
+    password: ${RABBITMQ_PASSWORD:video_feedback}
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:not-configured}
+      chat:
+        options:
+          model: ${OPENAI_MODEL:gpt-4o-mini}
+          temperature: 0.0
+
+app:
+  security:
+    enabled: ${APP_SECURITY_ENABLED:true}
+    username: ${APP_SECURITY_USER:operator}
+    password: ${APP_SECURITY_PASSWORD:}
+  ai:
+    provider: ${APP_AI_PROVIDER:auto}
+  publish:
+    enabled: true
+    interval: PT4H
+    youtube:
+      enabled: ${YOUTUBE_PUBLISH_ENABLED:false}
+      api-base-url: ${YOUTUBE_API_BASE_URL:https://www.googleapis.com/youtube/v3}
+  oauth:
+    # Base64-encoded 32-byte AES-256 key. Required before a channel can be connected.
+    encryption-key: ${APP_OAUTH_ENCRYPTION_KEY:}
+    state-ttl: ${APP_OAUTH_STATE_TTL:PT10M}
+    youtube:
+      client-id: ${YOUTUBE_CLIENT_ID:}
+      client-secret: ${YOUTUBE_CLIENT_SECRET:}
+      redirect-uri: ${YOUTUBE_REDIRECT_URI:http://localhost:8080/api/oauth/youtube/callback}
+      authorization-uri: ${YOUTUBE_AUTHORIZATION_URI:https://accounts.google.com/o/oauth2/v2/auth}
+      token-uri: ${YOUTUBE_TOKEN_URI:https://oauth2.googleapis.com/token}
+      scopes:
+        - https://www.googleapis.com/auth/youtube.force-ssl
+  analysis:
+    enabled: true
+    interval: PT15M
+  queues:
+    enabled: ${APP_QUEUES_ENABLED:true}
+    rebalance-interval: ${APP_QUEUES_REBALANCE_INTERVAL:PT5M}
+    promote-threshold: ${APP_QUEUES_PROMOTE_THRESHOLD:25}
+    demote-threshold: ${APP_QUEUES_DEMOTE_THRESHOLD:5}
+    traffic-window: ${APP_QUEUES_TRAFFIC_WINDOW:PT15M}
+  demo:
+    seed: ${APP_DEMO_SEED:false}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    com.example.videofeedback: INFO
