@@ -5,7 +5,7 @@ Repository memory for future agent sessions.
 ## Stack (do not change casually)
 
 - Java **25**, Spring Boot **4.2.1**, Spring AI **2.1.1** (BOM), Maven.
-- Portable JPA/Hibernate persistence; MySQL 8 is the bundled Docker runtime and the Testcontainers
+- Portable JPA/Hibernate persistence; MySQL 9.7.4.1 is the bundled Docker runtime and the Testcontainers
   integration database. No H2 dependency. Spring MVC; `spring-ai-starter-model-openai`.
 - Package root: `com.example.videofeedback`.
 
@@ -73,7 +73,7 @@ Run Maven **online the first time** in a fresh sandbox: the surefire 3.6.1 depen
 
 ## Database
 
-- The JPA mapping is ordinary JPA. `docs/schema.sql` is the MySQL 8 DDL used by the Docker runtime and
+- The JPA mapping is ordinary JPA. `docs/schema.sql` is the MySQL 9.7 DDL used by the Docker runtime and
   Testcontainers (including `channel.publish_interval_seconds` and `mediumtext` narration columns).
   Update it when entities change.
 - `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` select the database; `DB_DDL_AUTO` defaults to `update`,
@@ -82,7 +82,7 @@ Run Maven **online the first time** in a fresh sandbox: the surefire 3.6.1 depen
   database connection and must stay runnable without MySQL.
 - The only database-backed test is
   `src/test/java/com/example/videofeedback/integration/MySqlIntegrationTest.java`. It starts
-  `mysql:8.4` with Testcontainers and injects the JDBC URL through `@DynamicPropertySource`.
+  `mysql:9.7.4.1` with Testcontainers and injects the JDBC URL through `@DynamicPropertySource`.
   `@Testcontainers(disabledWithoutDocker = true)` keeps the suite green when Docker is absent.
 - Do not reintroduce a shared in-memory database for unit tests. Add focused `@ExtendWith(
   MockitoExtension.class)` tests instead; use the Testcontainers class for schema/JPA coverage.

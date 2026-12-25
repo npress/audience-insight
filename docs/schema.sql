@@ -1,4 +1,4 @@
--- video-feedback-loop schema (MySQL 8+)
+-- video-feedback-loop schema (MySQL 9.7+)
 --
 -- MySQL is the application database. In development Hibernate creates and updates this schema
 -- (`DB_DDL_AUTO=update`, the default). For production create the database once and apply this file,

@@ -5,7 +5,7 @@ extracts concrete technical corrections, fact-checks them against the **last pub
 the video, and republishes only when something actually changed, on a cadence that is configurable
 globally and per channel (four hours by default).
 
-Java 25 · Spring Boot 4.2.1 · Spring AI 2.1.1 · Spring Data JPA · MySQL 8 · RabbitMQ 4
+Java 25 · Spring Boot 4.2.1 · Spring AI 2.1.1 · Spring Data JPA · MySQL 9.7.4.1 · RabbitMQ 4
 
 ## What it does
 
@@ -88,6 +88,10 @@ This starts `video-feedback-app` on port 8080, `video-feedback-mysql` on port 33
 `video-feedback-rabbitmq` with the management UI on port 15672. The app waits for MySQL and RabbitMQ
 to become healthy, creates/updates its schema, and is ready when `/actuator/health` returns `UP`. The
 local image is built from the multi-stage [`Dockerfile`](Dockerfile).
+
+The bundled database image is `mysql:9.7.4.1`. If you previously ran the MySQL 8.4 compose
+stack, remove its old volume once before starting: `docker compose down -v`. For real data,
+dump/restore or use MySQL Shell's upgrade checker instead of reusing the 8.4 data directory.
 
 ```bash
 docker compose logs -f app
@@ -459,7 +463,7 @@ mvn verify   # tests + package
 
 The single integration class,
 [`MySqlIntegrationTest`](src/test/java/com/example/videofeedback/integration/MySqlIntegrationTest.java),
-boots the real Spring context against a `mysql:8.4` Testcontainer. It verifies the full pipeline,
+boots the real Spring context against a `mysql:9.7.4.1` Testcontainer. It verifies the full pipeline,
 comment/change de-duplication, corrected-text publishing, long narration columns, per-channel
 cadence persistence, and the HTTP API. Testcontainers uses the local Docker daemon; if Docker is not
 available the class is skipped (`@Testcontainers(disabledWithoutDocker = true)`), while all Mockito

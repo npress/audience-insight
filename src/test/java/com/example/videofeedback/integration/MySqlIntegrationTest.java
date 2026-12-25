@@ -62,7 +62,7 @@ import tools.jackson.databind.json.JsonMapper;
 class MySqlIntegrationTest {
 
     @Container
-    static final MySQLContainer MYSQL = new MySQLContainer(DockerImageName.parse("mysql:8.4"))
+    static final MySQLContainer MYSQL = new MySQLContainer(DockerImageName.parse("mysql:9.7.4.1"))
             .withDatabaseName("video_feedback")
             .withUsername("video_feedback")
             .withPassword("video_feedback");
