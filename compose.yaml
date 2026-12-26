@@ -1,0 +1,81 @@
+services:
+  mysql:
+    image: mysql:9.7.4.1
+    container_name: video-feedback-mysql
+    environment:
+      MYSQL_DATABASE: video_feedback
+      MYSQL_USER: video_feedback
+      MYSQL_PASSWORD: video_feedback
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: video-feedback-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: video_feedback
+      RABBITMQ_DEFAULT_PASS: video_feedback
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: video-feedback-loop:local
+    container_name: video-feedback-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/video_feedback?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+      DB_USERNAME: video_feedback
+      DB_PASSWORD: video_feedback
+      DB_DDL_AUTO: update
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USERNAME: video_feedback
+      RABBITMQ_PASSWORD: video_feedback
+      APP_QUEUES_ENABLED: "true"
+      APP_AI_PROVIDER: ${APP_AI_PROVIDER:-heuristic}
+      APP_DEMO_SEED: ${APP_DEMO_SEED:-false}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-not-configured}
+      APP_SECURITY_ENABLED: ${APP_SECURITY_ENABLED:-true}
+      APP_SECURITY_USER: ${APP_SECURITY_USER:-operator}
+      APP_SECURITY_PASSWORD: ${APP_SECURITY_PASSWORD:-}
+      APP_OAUTH_ENCRYPTION_KEY: ${APP_OAUTH_ENCRYPTION_KEY:-}
+      YOUTUBE_PUBLISH_ENABLED: ${YOUTUBE_PUBLISH_ENABLED:-false}
+      YOUTUBE_CLIENT_ID: ${YOUTUBE_CLIENT_ID:-}
+      YOUTUBE_CLIENT_SECRET: ${YOUTUBE_CLIENT_SECRET:-}
+      YOUTUBE_REDIRECT_URI: ${YOUTUBE_REDIRECT_URI:-http://localhost:8080/api/oauth/youtube/callback}
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+volumes:
+  mysql-data:
+  rabbitmq-data:
