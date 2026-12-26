@@ -1,9 +1,9 @@
-# video-feedback-loop
-
-A self-correcting video pipeline. It reads comments from your social channels, ignores opinion,
-extracts concrete technical corrections, fact-checks them against the **last published version** of
-the video, and republishes only when something actually changed, on a cadence that is configurable
-globally and per channel (four hours by default).
+# audience-insight
+A demo project that performs text edits to social media content based on user comments, verifying them
+for technical salience before applying them asynchronously.  The self-correcting video pipeline reads 
+comments from your social channels, ignores opinion, extracts concrete technical corrections, fact-
+checks them against the **last published version** of the video, and republishes only when something 
+actually changed, on a cadence that is configurable globally and per channel (four hours by default).
 
 Java 25 · Spring Boot 4.2.1 · Spring AI 2.1.1 · Spring Data JPA · MySQL 9.7.4.1 · RabbitMQ 4
 
